@@ -106,11 +106,11 @@ def get_text(key, lang=None):
 # =================================================================
 
 try:
-    # La chiave Ko-fi viene letta da st.secrets in modo sicuro
+    # La chiave Ko-fi viene letta solo da st.secrets (mai scritta nel codice)
     KOFI_PRO_KEY = st.secrets["kofi_key"]
-except KeyError:
-    # Valore di fallback per test locali.
-    KOFI_PRO_KEY = "SCREEMERSS_PRO_2024" 
+except Exception:
+    # Nessuna chiave configurata: lo sblocco PRO resta disattivato
+    KOFI_PRO_KEY = None
 
 KOFI_MEMBERSHIP_LINK = "https://ko-fi.com/screemerss/tiers"
 MAX_FREE_USES = 5 
@@ -181,7 +181,7 @@ def handle_kofi_access():
             user_key = st.text_input(get_text('pro_key_input'), type="password")
             
             if st.button(get_text('unlock_button')):
-                if user_key == KOFI_PRO_KEY:
+                if KOFI_PRO_KEY and user_key == KOFI_PRO_KEY:
                     st.session_state.is_pro = True
                     st.toast(get_text('key_success_toast'), icon='🔓')
                     st.rerun() 
